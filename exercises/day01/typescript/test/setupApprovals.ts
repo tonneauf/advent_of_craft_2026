@@ -4,5 +4,5 @@ import { configure, getConfig } from "approvals";
 // Without a diff tool installed, "gitdiff" prints the difference in the console.
 configure({
   ...getConfig(),
-  reporters: ["BeyondCompare", "diffmerge", "p4merge", "tortoisemerge", "opendiff", "gitdiff"],
+  reporters: ["gitdiff"],
 });
