@@ -34,12 +34,8 @@ function countCracks(frost: readonly string[], x: number, y: number): number {
 			if (dy !== 0 || dx !== 0) {
 				const ny = y + dy;
 				const nx = x + dx;
-				if (ny >= 0 && ny < frost.length) {
-					if (nx >= 0 && nx < frost[ny].length) {
-						if (frost[ny][nx] === 'X') {
-							cracks++;
-						}
-					}
+				if (ny >= 0 && ny < frost.length && nx >= 0 && nx < frost[ny].length && frost[ny][nx] === 'X') {
+					cracks++;
 				}
 			}
 		}
