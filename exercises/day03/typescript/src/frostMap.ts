@@ -11,23 +11,7 @@ export function render(frost: readonly string[]): string {
       if (frost[y][x] === 'X') {
         map += 'X';
       } else {
-        let cracks = 0;
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            if (dy !== 0 || dx !== 0) {
-              const ny = y + dy;
-              const nx = x + dx;
-              if (ny >= 0 && ny < frost.length) {
-                if (nx >= 0 && nx < frost[ny].length) {
-                  if (frost[ny][nx] === 'X') {
-                    cracks++;
-                  }
-                }
-              }
-            }
-          }
-        }
-        map += cracks;
+        map += countCracks(frost, x, y);
       }
     }
     if (y < frost.length - 1) {
@@ -35,4 +19,24 @@ export function render(frost: readonly string[]): string {
     }
   }
   return map;
+}
+
+function countCracks(frost: readonly string[], x: number, y: number): number {
+	let cracks = 0;
+	for (let dy = -1; dy <= 1; dy++) {
+		for (let dx = -1; dx <= 1; dx++) {
+			if (dy !== 0 || dx !== 0) {
+				const ny = y + dy;
+				const nx = x + dx;
+				if (ny >= 0 && ny < frost.length) {
+					if (nx >= 0 && nx < frost[ny].length) {
+						if (frost[ny][nx] === 'X') {
+							cracks++;
+						}
+					}
+				}
+			}
+		}
+	}
+	return cracks;
 }
