@@ -18,13 +18,17 @@ export function render(frost: readonly string[]): string {
 function processRow(frost: readonly string[], y: number): string {
 	let row = '';
 	for (let x = 0; x < frost[y].length; x++) {
-		if (frost[y][x] === 'X') {
-			row += 'X';
-		} else {
-			row += countCracks(frost, x, y);
-		}
+		row += processCase(frost, x, y);
 	}
 	return row;
+}
+
+function processCase(frost: readonly string[], x: number, y: number): string {
+	if (frost[y][x] === 'X') {
+		return 'X';
+	}
+
+	return '' + countCracks(frost, x, y);
 }
 
 function countCracks(frost: readonly string[], x: number, y: number): number {
