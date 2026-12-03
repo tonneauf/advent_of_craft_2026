@@ -6,3 +6,18 @@ Recipient: Mia
 Address: 14 Linnu tee, Tallinn
 Sender: Santa · From: Dock 6
 Status: Delivered
+
+
+Slip:
+- slip ID
+- sleigh ID
+- loaded date
+- loaded by: worker
+- item
+- Child
+- sender:	worker
+- sender address: address
+- status
+- parcel
+	ID
+	weight
