@@ -7,18 +7,24 @@
 export function render(frost: readonly string[]): string {
   let map = '';
   for (let y = 0; y < frost.length; y++) {
-    for (let x = 0; x < frost[y].length; x++) {
-      if (frost[y][x] === 'X') {
-        map += 'X';
-      } else {
-        map += countCracks(frost, x, y);
-      }
-    }
+    map += processRow(frost, y);
     if (y < frost.length - 1) {
       map += '\n';
     }
   }
   return map;
+}
+
+function processRow(frost: readonly string[], y: number): string {
+	let row = '';
+	for (let x = 0; x < frost[y].length; x++) {
+		if (frost[y][x] === 'X') {
+			row += 'X';
+		} else {
+			row += countCracks(frost, x, y);
+		}
+	}
+	return row;
 }
 
 function countCracks(frost: readonly string[], x: number, y: number): number {
