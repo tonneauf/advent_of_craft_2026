@@ -4,3 +4,13 @@ Item: wooden train · Qty: 3
 Covers: 88231, 88307, 88412 (Letter Office)
 Made by: Pip · Checked by: Wren
 Status: Done
+
+Order:
+- orderId
+- due date
+- item
+- quantity
+- letter IDs
+- made by: worker
+- checked by: worker
+- status

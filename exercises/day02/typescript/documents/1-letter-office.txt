@@ -5,3 +5,15 @@ Home: 14 Linnu tee, Tallinn
 Wish: a wooden train
 Status: Accepted
 Rule: one wish per letter.
+
+Letter:
+- letter id
+- receivedDate
+- Child
+	- firstname
+	- age
+	- Address
+- status
+- rule
+- readby: worker
+- wish
