@@ -6,17 +6,17 @@ export class StationHealthService {
 
   async getHealthReport(): Promise<StationHealth[]> {
     const stations = await this.repository.getAll();
-    const result: StationHealth[] = [];
 
-    for (const station of stations) {
-      const latest = await this.repository.getLatestMeasurement(station.id);
+		const latest = await this.repository.getLatestMeasurements(stations.map(s => s.id));
+		const result: StationHealth[] = stations.map(station => {
+      const measurement = latest.get(station.id);
 
-      result.push({
+      return {
         stationName: station.name,
-        pressure: latest?.pressure ?? 0,
-        recordedAt: latest?.recordedAt ?? null,
-      });
-    }
+        pressure: measurement?.pressure ?? 0,
+        recordedAt: measurement?.recordedAt ?? null,
+      };
+    });
 
     return result;
   }
