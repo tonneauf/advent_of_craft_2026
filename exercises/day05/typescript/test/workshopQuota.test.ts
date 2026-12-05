@@ -13,6 +13,11 @@ describe("workshopsUnderQuota", () => {
     expect(workshopsUnderQuota([adj("Doll Shop", 50)])).toEqual([]);
   });
 
-  // TODO: scenario - workshops under quota come out sorted by name: Train Shop 10, Doll Shop 20, Kite Shop 30 -> Doll Shop, Kite Shop, Train Shop
-  // TODO: scenario - adjustments of the same workshop are added up, returns (negative units) included: Train Shop 30, Kite Shop 60, Train Shop 30, Kite Shop -25 -> Kite Shop
+	it("workshops under quota come out sorted by name", () => {
+		expect(workshopsUnderQuota([adj("Train Shop", 10), adj("Doll Shop", 20), adj("Kite Shop", 30)])).toEqual(["Doll Shop", "Kite Shop", "Train Shop"]);
+	});
+
+	it("adjustments of the same workshop are added up, returns (negative units) included", () => {
+		expect(workshopsUnderQuota([adj("Train Shop", 30), adj("Train Shop", 30), adj("Kite Shop", 60), adj("Kite Shop", -25)])).toEqual(["Kite Shop"]);
+	})
 });
