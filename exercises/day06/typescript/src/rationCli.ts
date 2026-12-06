@@ -16,7 +16,7 @@ export function runRation(args: string[], print: (line: string) => void): number
   const workshop = workshops.find(w => w.name === elf.workshop);
   if (!workshop) throw new Error(`Unknown workshop ${elf.workshop}`);
   const stock = Number(rawStock);
-  if (!/^[+-]?\d+$/.test(rawStock) || stock < -2147483648 || stock > 2147483647) {
+  if (!/^[+-]?\d+$/.test(rawStock) || stock < 0 || stock > 2147483647) {
     return fail(`For input string: "${rawStock}"`);
   }
 
