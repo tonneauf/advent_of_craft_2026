@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Gift } from "../src/gift";
 import { printLoad } from "../src/sleighLoad";
 
-function capture(gifts: Gift[]): string {
+function capture(gifts: Gift[], deers: number = 5): string {
   const spy = vi.spyOn(console, "log").mockImplementation(() => {});
   try {
-    printLoad(gifts);
+    printLoad(gifts, deers);
     return spy.mock.calls.map((args) => args.join(" ") + "\n").join("");
   } finally {
     spy.mockRestore();
@@ -32,4 +32,22 @@ describe("printLoad", () => {
 
     expect(out).toBe("piano 500.0kg\nOK 500.0\n");
   });
+
+	it("the limit depends on the number of deers, OVERLOAD", () => {
+    const out = capture([{ name: "piano", kg: 300 }, { name: "anvil", kg: 101 }], 4);
+
+    expect(out).toBe("piano 300.0kg\nanvil 101.0kg\nOVERLOAD\n");
+	})
+
+	it("the limit depends on the number of deers, OK", () => {
+    const out = capture([{ name: "piano", kg: 200 }, { name: "anvil", kg: 101 }], 4);
+
+    expect(out).toBe("piano 200.0kg\nanvil 101.0kg\nOK 301.0\n");
+	})
+
+	it("the limit depends on the number of deers, OK on the limit", () => {
+    const out = capture([{ name: "piano", kg: 300 }, { name: "anvil", kg: 100 }], 4);
+
+    expect(out).toBe("piano 300.0kg\nanvil 100.0kg\nOK 400.0\n");
+	})
 });
