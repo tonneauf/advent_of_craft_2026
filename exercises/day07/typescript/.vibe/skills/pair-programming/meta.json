@@ -1,0 +1,7 @@
+{
+  "name": "pair-programming",
+  "version": "1.0",
+  "description": "Session de pair programming où l'utilisateur est le pilote et Vibe est le navigateur. Travail collaboratif pas à pas avec validation explicite.",
+  "tags": ["collaboration", "pair-programming", "pilote", "navigateur", "code"],
+  "requires": []
+}
