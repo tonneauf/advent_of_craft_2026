@@ -7,7 +7,7 @@ The words the delivery team uses. Code, tests and commits use them too.
 | **Gift** | What leaves the workshop. Digital gifts weigh nothing. |
 | **Destination** | Where a gift goes: a city, its distance from the workshop, and whether the way crosses a sea or an ocean. |
 | **Near** | A destination the reindeer reach in one night. |
-| **Courier** | A way to carry a gift: e-mail, classic sleigh, magic sleigh, magic truck. A gift can use several couriers. |
+| **Courier** | A way to carry a gift: e-mail, classic sleigh, magic sleigh, magic truck, drone. A gift can use several couriers. |
 | **Delivery night** | The night the ledger is written for (Christmas Eve). |
 | **Ledger** | The book of the night: one line per courier used for a gift. |
 | **Ledger code** | The short name of a courier in the ledger. |
