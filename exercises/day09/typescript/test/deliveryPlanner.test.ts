@@ -19,10 +19,16 @@ describe("DeliveryPlanner", () => {
     expect(ledger.lines()).toContain("2026-12-24;G001;EML");
   });
 
-  test("sends a light gift to a near city by classic sleigh", () => {
-    planner.chooseDeliveryMethod(new Gift("G002", "Teddy bear", 600, false), new Destination("Rovaniemi", 120, false, false));
+  test("sends a parcel between 1 kg and 30 kg to a near city by classic sleigh", () => {
+    planner.chooseDeliveryMethod(new Gift("G002", "Teddy bear", 5000, false), new Destination("Rovaniemi", 120, false, false));
 
     expect(ledger.lines()).toContain("2026-12-24;G002;SLG");
+  });
+
+  test("sends a parcel under 1 kg to a near city by drone", () => {
+    planner.chooseDeliveryMethod(new Gift("G004", "Letter", 900, false), new Destination("Rovaniemi", 120, false, false));
+
+    expect(ledger.lines()).toContain("2026-12-24;G004;DRN");
   });
 
   test("sends a gift across the ocean by magic sleigh", () => {

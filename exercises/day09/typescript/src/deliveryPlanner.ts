@@ -21,7 +21,9 @@ export class DeliveryPlanner {
       }
       if (destination != null) {
         if (destination.getDistanceKm() <= DeliveryManagerHelper.NEAR_LIMIT_KM) {
-          if (DeliveryManagerHelper.isHeavy(gift)) {
+          if (DeliveryManagerHelper.canDroneCarry(gift)) {
+            this.ledger.record(gift, DeliveryManagerHelper.codeFor(DeliveryManagerHelper.DRONE));
+          } else if (DeliveryManagerHelper.isHeavy(gift)) {
             this.ledger.record(gift, DeliveryManagerHelper.codeFor(DeliveryManagerHelper.MAGIC_SLEIGH));
           } else {
             this.ledger.record(gift, DeliveryManagerHelper.codeFor(DeliveryManagerHelper.CLASSIC_SLEIGH));
