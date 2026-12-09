@@ -14,25 +14,29 @@ export class LeakAlerts {
     private readonly pager: Pager,
   ) {}
 
-  async alertsFor(zone: string, elves: Elf[]): Promise<Alert[]> {
+  async alertsFor(zone: string, elves: Elf[], currentDate: Date = new Date()): Promise<Alert[]> {
     const out: Alert[] = [];
-    try { // a pager hiccup must never take the night shift down
-      for (const elf of elves) {
-        if (!this.isNightShift(elf)) {
-          continue;
-        }
-        for (const r of this.readings.allReadings()) {
-          if (r.zone === zone && r.level < 12) {
-            const alert: Alert = { elf: elf.name, level: r.level, at: new Date() };
-            out.push(alert);
-            await this.pager.send(PAGER_API_KEY, alert);
-            await sleep(200); // pager gateway drops messages faster than 5/s
-          }
-        }
-      }
-    } catch {
-      // already logged by the gateway
-    }
+
+		for (const elf of elves) {
+			try {
+				const notifiedZones = [];
+				if (!this.isNightShift(elf)) {
+					continue;
+				}
+				for (const r of this.readings.allReadings()) {
+					if (r.zone === zone && r.level < 12 && !notifiedZones.includes(zone)) {
+						notifiedZones.push(zone);
+						const alert: Alert = { elf: elf.name, level: r.level, at: currentDate };
+						out.push(alert);
+						await this.pager.send(PAGER_API_KEY, alert);
+						await sleep(200); // pager gateway drops messages faster than 5/s
+					}
+				}
+			} catch {
+				// already logged by the gateway
+			}
+
+		}
     return out;
   }
 
