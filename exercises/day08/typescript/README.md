@@ -14,3 +14,8 @@ The service lives in / Le service vit dans `src/leakAlerts.ts`. Tests: `test/lea
 | `alertsFor` (blocking, `Thread.sleep`) | `alertsFor` (async, `await sleep`) |
 | `Pager.send` | `Pager.send`, returns a `Promise` / renvoie une `Promise` |
 | `Clock` (solution) | `Clock = () => Date` (solution) |
+
+# Choix métier
+
+- Toutes les mesures arrivent en même temps
+- Une seule alerte par zone et par elfe doit etre envoyé

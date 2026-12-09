@@ -70,4 +70,44 @@ describe("LeakAlerts", () => {
 
     expect(Math.abs(Date.now() - alert.at.getTime())).toBeLessThanOrEqual(350);
   });
+
+	test("alert is received once", async () => {
+    const service = serviceWith({ zone: "north", level: 5 }, { zone: "north", level: 4 });
+
+    const alerts = await service.alertsFor("north", [{ name: "Pip", shift: 3 }]);
+
+    expect(alerts).toHaveLength(1);
+	});
+
+	test("too many alerts make the test slow", async () => {
+    const service = serviceWith({ zone: "north", level: 5 });
+
+    const beforeDate = new Date().getTime();
+    const alerts = await service.alertsFor("north", [{ name: "Pip", shift: 3 }, { name: "Pipa", shift: 4 }]);
+    const afterDate = new Date().getTime();
+
+    expect(alerts).toHaveLength(2);
+    expect(alerts[0].at.getTime()).toBeGreaterThanOrEqual(beforeDate);
+    expect(alerts[0].at.getTime()).toBeLessThanOrEqual(afterDate);
+	});
+
+	test("when a pager is disconnected, other pager should receive alerts", async () => {
+			let faultyPager = true;
+			const service = new LeakAlerts(
+				{ allReadings: () => [{zone: "north", level: 0 }] },
+				{ send: async (_apiKey, alert) => {
+					if (faultyPager) {
+						faultyPager = false;
+						throw "err";
+					}
+					else {
+						paged.push(alert);
+					}
+				}
+			});
+
+			await service.alertsFor("north", [{ name: "Pip", shift: 3 }, { name: "Wren", shift: 4 }]);
+
+			expect(paged).toHaveLength(1);
+	})
 });
