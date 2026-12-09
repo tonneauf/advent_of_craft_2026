@@ -31,6 +31,13 @@ describe("DeliveryPlanner", () => {
     expect(ledger.lines()).toContain("2026-12-24;G004;DRN");
   });
 
+  test("sends a parcel of exactly 1 kg to a near city by classic sleigh", () => {
+    planner.chooseDeliveryMethod(new Gift("G005", "Book", 1000, false), new Destination("Rovaniemi", 120, false, false));
+
+    expect(ledger.findLastCode("G005")).not.toBe("DRN");
+    expect(ledger.lines()).toContain("2026-12-24;G005;SLG");
+  });
+
   test("sends a gift across the ocean by magic sleigh", () => {
     planner.chooseDeliveryMethod(new Gift("G003", "Kite", 900, false), new Destination("Montréal", 4200, false, true));
 
