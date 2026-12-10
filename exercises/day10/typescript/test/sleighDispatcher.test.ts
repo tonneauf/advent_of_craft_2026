@@ -61,33 +61,37 @@ describe('Sleigh dispatcher', () => {
     expect(board.announce).not.toHaveBeenCalled();
   });
 
-  it('flies through fog', () => {
-    weather.forecastFor.mockReturnValue(Forecast.fog());
-    const sleigh = { callSign: 'VIXEN-4', loadKg: 300, reindeer: MIN_REINDEER + 1, route: 'SOUTH_PACIFIC' } as const;
+  it.each([
+    {
+      name: 'flies through fog with one reindeer more than the minimum',
+      forecast: Forecast.fog(),
+      reindeer: MIN_REINDEER + 1,
+      flies: true,
+    },
+    {
+      name: 'do not fly through fog with the minimal number of reindeer',
+      forecast: Forecast.fog(),
+      reindeer: MIN_REINDEER,
+      flies: false,
+    },
+    {
+      name: 'flies with exactly the minimal number of reindeer in clear weather',
+      forecast: Forecast.clear(),
+      reindeer: MIN_REINDEER,
+      flies: true,
+    },
+    {
+      name: 'grounds a sleigh short of reindeer in clear weather',
+      forecast: Forecast.clear(),
+      reindeer: MIN_REINDEER - 1,
+      flies: false,
+    },
+  ])('$name', ({ forecast, reindeer, flies }) => {
+    weather.forecastFor.mockReturnValue(forecast);
+    const sleigh = { callSign: 'VIXEN-4', loadKg: 300, reindeer, route: 'SOUTH_PACIFIC' } as const;
 
-    expect(dispatcher.dispatch(sleigh)).toBe(true);
+    expect(dispatcher.dispatch(sleigh)).toBe(flies);
 
-    expect(board.announce).toHaveBeenCalled();
-  });
-
-  it('do not fly through fog with minimal number of reindeer', () => {
-    weather.forecastFor.mockReturnValue(Forecast.fog());
-    const sleigh = { callSign: 'VIXEN-4', loadKg: 300, reindeer: MIN_REINDEER, route: 'SOUTH_PACIFIC' } as const;
-
-    expect(dispatcher.dispatch(sleigh)).toBe(false);
-  });
-
-  it('do not fly with less than the minimal number of reindeer', () => {
-    const sleigh = { callSign: 'VIXEN-4', loadKg: 300, reindeer: MIN_REINDEER - 1, route: 'SOUTH_PACIFIC' } as const;
-
-    expect(dispatcher.dispatch(sleigh)).toBe(false);
-  });
-
-  it('grounds a sleigh short of reindeer', () => {
-    const sleigh = { callSign: 'CUPID-5', loadKg: 300, reindeer: 3, route: 'NORTH_ATLANTIC' } as const;
-
-    expect(dispatcher.dispatch(sleigh)).toBe(false);
-
-    expect(board.announce).not.toHaveBeenCalled();
+    expect(board.announce).toHaveBeenCalledTimes(flies ? 1 : 0);
   });
 });
