@@ -9,6 +9,6 @@ export class PeakSeasonPayrun implements Payrun {
   private readonly calculator = new PayCalculator();
 
   pay(elf: Elf, week: Week): Pay {
-    return this.calculator.computePay(elf, week, false, elf.worksNights, true);
+    return this.calculator.computePay(elf, week, elf.worksNights, true);
   }
 }

@@ -9,6 +9,6 @@ export class StandardPayrun implements Payrun {
   private readonly calculator = new PayCalculator();
 
   pay(elf: Elf, week: Week): Pay {
-    return this.calculator.computePay(elf, week, false, false, false);
+    return this.calculator.computePay(elf, week, false, false);
   }
 }

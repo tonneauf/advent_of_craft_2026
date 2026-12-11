@@ -6,28 +6,21 @@ import { WorkCalendar } from "./workCalendar";
 const WEEKLY_CAP = 48;
 
 export class PayCalculator {
-  computePay(e: Elf, w: Week, overtime: boolean, nightShift: boolean, seasonal: boolean): Pay {
+  computePay(e: Elf, w: Week, nightShift: boolean, seasonal: boolean): Pay {
     this.checkContract(e);
-    if (!overtime) {
-      this.checkWeeklyCap(e);
-    }
-    const cal = overtime
-      ? WorkCalendar.workshop()
-      : seasonal
+    this.checkWeeklyCap(e);
+    const cal = seasonal
         ? WorkCalendar.peak()
         : WorkCalendar.standard();
     const hours = cal.hoursWorked(e);
     let rate = e.baseRate;
-    if (overtime) {
-      rate *= nightShift ? 2.0 : 1.5;
-    }
-    if (seasonal && !overtime) {
+    if (seasonal) {
       rate *= 1.1;
     }
-    if (nightShift && !overtime) {
+    if (nightShift) {
       rate += 0.8;
     }
-    return { elfId: e.id, week: w, amount: this.round(hours * rate), kind: overtime ? "OT" : "REG" };
+    return { elfId: e.id, week: w, amount: this.round(hours * rate), kind: "REG" };
   }
 
   private checkContract(e: Elf): void {
