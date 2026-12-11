@@ -15,3 +15,7 @@ e06 REFUSED Timesheet above weekly cap for e06
 # overtime
 e06 OT 1170.00
 e07 OT 1200.00
+# on call
+e02 ON-CALL 1160.00
+e05 ON-CALL 1650.00
+e07 REFUSED Timesheet above weekly cap for e07

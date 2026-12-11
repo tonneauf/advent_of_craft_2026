@@ -15,3 +15,4 @@ export const NUTMEG: Elf = { id: "e07", name: "Nutmeg", baseRate: 12.0, loggedHo
 export const DAY_ELVES: Elf[] = [PIP, TINSEL, JINGLE, BRAMBLE];
 export const NIGHT_ELVES: Elf[] = [HOLLY, SPROUT, NUTMEG];
 export const HEAVY_TIMESHEETS: Elf[] = [BRAMBLE, NUTMEG];
+export const ONCALL_TIMESHEETS: Elf[] = [TINSEL, SPROUT, NUTMEG];

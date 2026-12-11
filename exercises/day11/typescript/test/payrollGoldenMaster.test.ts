@@ -6,7 +6,8 @@ import { OvertimePayrun } from "../src/overtimePayrun";
 import { PeakSeasonPayrun } from "../src/peakSeasonPayrun";
 import type { Payrun } from "../src/payrun";
 import { StandardPayrun } from "../src/standardPayrun";
-import { DAY_ELVES, HEAVY_TIMESHEETS, NIGHT_ELVES, PEAK_WEEK } from "./roster";
+import { OnCallPayrun } from "../src/onCallPayrun";
+import { DAY_ELVES, HEAVY_TIMESHEETS, NIGHT_ELVES, PEAK_WEEK, ONCALL_TIMESHEETS } from "./roster";
 
 const APPROVED = "test/payroll.approved.txt";
 const RECEIVED = "test/payroll.received.txt";
@@ -44,6 +45,7 @@ it("payruns keep paying the same way", () => {
     section("standard", new StandardPayrun(), DAY_ELVES) +
     section("night shift", new NightShiftPayrun(), NIGHT_ELVES) +
     section("peak season", new PeakSeasonPayrun(), DAY_ELVES) +
-    section("overtime", new OvertimePayrun(), HEAVY_TIMESHEETS);
+    section("overtime", new OvertimePayrun(), HEAVY_TIMESHEETS) +
+    section("on call", new OnCallPayrun(), ONCALL_TIMESHEETS);
   verify(out);
 });
