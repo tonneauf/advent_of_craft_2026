@@ -9,6 +9,6 @@ export class NightShiftPayrun implements Payrun {
   private readonly calculator = new PayCalculator();
 
   pay(elf: Elf, week: Week): Pay {
-    return this.calculator.computePay(elf, week, false, true, false);
+    return this.calculator.computePay(elf, week, true, false);
   }
 }
