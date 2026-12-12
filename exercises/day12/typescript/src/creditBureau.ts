@@ -21,19 +21,20 @@ const MAX_BUDGET_FOR_MEDIUM_RISK = new Decimal(200);
 const MIN_DELIVERIES_FOR_GOOD_SCORE = 5;
 const MAX_LATE_RATIO_FOR_GOOD_SCORE = 0.2;
 
+const REJECTED_ANSWER = { result: "rejected", approvedBudget: new Decimal(0) }
+
 export class CreditBureau {
     evaluate(request: CraftAllocationRequest): AllocationDecision {
-        let performanceScore: number;
-        if (request.deliveredProjectsLastYear === 0) {
-            performanceScore = 0;
-        } else {
-            const lateRatio = request.lateDeliveriesLastYear / request.deliveredProjectsLastYear;
-            const deliveryScore = request.deliveredProjectsLastYear >= MIN_DELIVERIES_FOR_GOOD_SCORE ? 1 : 0.5;
-            const punctualityScore = lateRatio <= MAX_LATE_RATIO_FOR_GOOD_SCORE ? 1 : 0;
-            const seniorityBonus = request.yearsOfService >= 10 ? 0.2 : 0;
+				if (!this.isElfWithExperience(request)) {
+					return REJECTED_ANSWER;
+				}
 
-            performanceScore = (deliveryScore + punctualityScore) / 2 + seniorityBonus;
-        }
+				const lateRatio = request.lateDeliveriesLastYear / request.deliveredProjectsLastYear;
+				const deliveryScore = request.deliveredProjectsLastYear >= MIN_DELIVERIES_FOR_GOOD_SCORE ? 1 : 0.5;
+				const punctualityScore = lateRatio <= MAX_LATE_RATIO_FOR_GOOD_SCORE ? 1 : 0;
+				const seniorityBonus = request.yearsOfService >= 10 ? 0.2 : 0;
+
+				const performanceScore = (deliveryScore + punctualityScore) / 2 + seniorityBonus;
 
         let riskLevel: string;
         if (performanceScore >= 0.8 && request.requestedBudget.lte(MAX_BUDGET_FOR_LOW_RISK)) {
@@ -64,10 +65,11 @@ export class CreditBureau {
                     approvedBudget: MAX_BUDGET_FOR_MEDIUM_RISK,
                 };
             default:
-                return {
-                    result: "rejected",
-                    approvedBudget: new Decimal(0),
-                };
+                return REJECTED_ANSWER;
         }
     }
+
+		private isElfWithExperience(request: CraftAllocationRequest) {
+			return request.deliveredProjectsLastYear !== 0 && request.yearsOfService >= 1;
+		}
 }
