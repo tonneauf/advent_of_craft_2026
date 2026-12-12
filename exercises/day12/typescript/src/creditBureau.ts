@@ -27,11 +27,16 @@ const MEDIUM_RISK_MESSAGE = "Notice: you are classified as medium risk, and your
 
 export class CreditBureau {
     evaluate(request: CraftAllocationRequest): AllocationDecision {
+				return this.decide(this.evaluateRisk(request), request);
+    }
+
+		private isElfWithExperience(request: CraftAllocationRequest) {
+			return request.deliveredProjectsLastYear !== 0 && request.yearsOfService >= 1;
+		}
+
+		private evaluateRisk(request: CraftAllocationRequest) : string {
 				if (!this.isElfWithExperience(request)) {
-					if (request.yearsOfService < 1) {
-						return this.buildRejectedAnswer(TRIAL_PERIOD_MESSAGE);
-					}
-					return this.buildRejectedAnswer();
+						return "HIGH";
 				}
 
 				const lateRatio = request.lateDeliveriesLastYear / request.deliveredProjectsLastYear;
@@ -41,32 +46,33 @@ export class CreditBureau {
 
 				const performanceScore = (deliveryScore + punctualityScore) / 2 + seniorityBonus;
 
-        let riskLevel: string;
-        if (performanceScore >= 0.8 && request.requestedBudget.lte(MAX_BUDGET_FOR_LOW_RISK)) {
-            riskLevel = "LOW";
-        } else {
-            if (performanceScore >= 0.5) {
-                riskLevel = "MEDIUM";
-            } else {
-                riskLevel = "HIGH";
-            }
-        }
+				let riskLevel: string;
+				if (performanceScore >= 0.8 && request.requestedBudget.lte(MAX_BUDGET_FOR_LOW_RISK)) {
+						return "LOW";
+				}
 
-        switch (riskLevel) {
-            case "LOW":
-                return this.buildApprovedAnswer(request.requestedBudget);
-            case "MEDIUM":
-                if (request.requestedBudget.lte(MAX_BUDGET_FOR_MEDIUM_RISK)) {
-                    return this.buildApprovedAnswer(request.requestedBudget, MEDIUM_RISK_MESSAGE);
-                }
+				if (performanceScore >= 0.5) {
+						return "MEDIUM";
+				}
+
+				return "HIGH";
+		}
+
+		private decide(risk, request: CraftAllocationRequest): AllocationDecision {
+				switch (risk) {
+						case "LOW":
+								return this.buildApprovedAnswer(request.requestedBudget);
+						case "MEDIUM":
+								if (request.requestedBudget.lte(MAX_BUDGET_FOR_MEDIUM_RISK)) {
+										return this.buildApprovedAnswer(request.requestedBudget, MEDIUM_RISK_MESSAGE);
+								}
 								return this.buildPartialAnswer(MEDIUM_RISK_MESSAGE);
-            default:
-                return this.buildRejectedAnswer();
-        }
-    }
-
-		private isElfWithExperience(request: CraftAllocationRequest) {
-			return request.deliveredProjectsLastYear !== 0 && request.yearsOfService >= 1;
+						default:
+							if (request.yearsOfService < 1) {
+								return this.buildRejectedAnswer(TRIAL_PERIOD_MESSAGE);
+							}
+							return this.buildRejectedAnswer();
+				}
 		}
 
 		private buildRejectedAnswer(explanation: string = "") : AllocationDecision {
