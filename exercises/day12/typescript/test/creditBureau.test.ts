@@ -76,4 +76,17 @@ test("should reject when elf has less than a year of activity", () => {
 		});
 
 		expect(decision.result).toBe("rejected");
-})
+});
+
+test("should explain rejection to elf that has less than a year of activity", () => {
+		const decision = bureau.evaluate({
+			elfName: "Grumble",
+			project: "Experimental Snow Globe",
+			requestedBudget: new Decimal(100),
+			yearsOfService: 0.5,
+			deliveredProjectsLastYear: 10,
+			lateDeliveriesLastYear: 0,
+		});
+
+		expect(decision.explanation).toBe("You are currently in a trial period, and this status applies regardless of your past deliveries.");
+});
