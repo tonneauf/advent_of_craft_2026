@@ -14,6 +14,7 @@ export interface CraftAllocationRequest {
 export interface AllocationDecision {
     readonly result: AllocationResult;
     readonly approvedBudget: Decimal;
+    readonly explanation: string;
 }
 
 const MAX_BUDGET_FOR_LOW_RISK = new Decimal(500);
@@ -26,7 +27,7 @@ const REJECTED_ANSWER = { result: "rejected", approvedBudget: new Decimal(0) }
 export class CreditBureau {
     evaluate(request: CraftAllocationRequest): AllocationDecision {
 				if (!this.isElfWithExperience(request)) {
-					return REJECTED_ANSWER;
+					return this.buildAnswer("rejected", new Decimal(0), request);
 				}
 
 				const lateRatio = request.lateDeliveriesLastYear / request.deliveredProjectsLastYear;
@@ -49,27 +50,30 @@ export class CreditBureau {
 
         switch (riskLevel) {
             case "LOW":
-                return {
-                    result: "approved",
-                    approvedBudget: request.requestedBudget,
-                };
+                return this.buildAnswer("approved", request.requestedBudget, request);
             case "MEDIUM":
                 if (request.requestedBudget.lte(MAX_BUDGET_FOR_MEDIUM_RISK)) {
-                    return {
-                        result: "approved",
-                        approvedBudget: request.requestedBudget,
-                    };
+                    return this.buildAnswer("approved", request.requestedBudget, request);
                 }
-                return {
-                    result: "partial",
-                    approvedBudget: MAX_BUDGET_FOR_MEDIUM_RISK,
-                };
+								return this.buildAnswer("partial", MAX_BUDGET_FOR_MEDIUM_RISK, request);
             default:
-                return REJECTED_ANSWER;
+                return this.buildAnswer("rejected", new Decimal(0), request);
         }
     }
 
 		private isElfWithExperience(request: CraftAllocationRequest) {
 			return request.deliveredProjectsLastYear !== 0 && request.yearsOfService >= 1;
+		}
+
+		private buildAnswer(result: AllocationResult, approvedBudget: Decimal, request: CraftAllocationRequest) {
+				let explanation = "";
+				if (request.yearsOfService < 1) {
+					explanation = "You are currently in a trial period, and this status applies regardless of your past deliveries."
+				}
+				return {
+						result,
+						approvedBudget,
+						explanation
+				};
 		}
 }
