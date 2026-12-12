@@ -22,12 +22,16 @@ const MAX_BUDGET_FOR_MEDIUM_RISK = new Decimal(200);
 const MIN_DELIVERIES_FOR_GOOD_SCORE = 5;
 const MAX_LATE_RATIO_FOR_GOOD_SCORE = 0.2;
 
-const REJECTED_ANSWER = { result: "rejected", approvedBudget: new Decimal(0) }
+const TRIAL_PERIOD_MESSAGE = "You are currently in a trial period, and this status applies regardless of your past deliveries.";
+const MEDIUM_RISK_MESSAGE = "Notice: you are classified as medium risk, and your cap is set to 200 in any case.";
 
 export class CreditBureau {
     evaluate(request: CraftAllocationRequest): AllocationDecision {
 				if (!this.isElfWithExperience(request)) {
-					return this.buildAnswer("rejected", new Decimal(0), request);
+					if (request.yearsOfService < 1) {
+						return this.buildRejectedAnswer(TRIAL_PERIOD_MESSAGE);
+					}
+					return this.buildRejectedAnswer();
 				}
 
 				const lateRatio = request.lateDeliveriesLastYear / request.deliveredProjectsLastYear;
@@ -50,14 +54,14 @@ export class CreditBureau {
 
         switch (riskLevel) {
             case "LOW":
-                return this.buildAnswer("approved", request.requestedBudget, request);
+                return this.buildApprovedAnswer(request.requestedBudget);
             case "MEDIUM":
                 if (request.requestedBudget.lte(MAX_BUDGET_FOR_MEDIUM_RISK)) {
-                    return this.buildAnswer("approved", request.requestedBudget, request);
+                    return this.buildApprovedAnswer(request.requestedBudget, MEDIUM_RISK_MESSAGE);
                 }
-								return this.buildAnswer("partial", MAX_BUDGET_FOR_MEDIUM_RISK, request);
+								return this.buildPartialAnswer(MEDIUM_RISK_MESSAGE);
             default:
-                return this.buildAnswer("rejected", new Decimal(0), request);
+                return this.buildRejectedAnswer();
         }
     }
 
@@ -65,15 +69,27 @@ export class CreditBureau {
 			return request.deliveredProjectsLastYear !== 0 && request.yearsOfService >= 1;
 		}
 
-		private buildAnswer(result: AllocationResult, approvedBudget: Decimal, request: CraftAllocationRequest) {
-				let explanation = "";
-				if (request.yearsOfService < 1) {
-					explanation = "You are currently in a trial period, and this status applies regardless of your past deliveries."
-				}
+		private buildRejectedAnswer(explanation: string = "") : AllocationDecision {
 				return {
-						result,
-						approvedBudget,
+						result: "rejected",
+						approvedBudget: new Decimal(0),
+						explanation,
+				}
+		}
+
+		private buildApprovedAnswer(requestedBudget: Decimal, explanation: string = "") : AllocationDecision {
+				return {
+						result: "approved",
+						approvedBudget: requestedBudget,
 						explanation
+				};
+		}
+
+		private buildPartialAnswer(explanation: string = "") : AllocationDecision {
+				return {
+						result: "partial",
+						approvedBudget: MAX_BUDGET_FOR_MEDIUM_RISK,
+						explanation,
 				};
 		}
 }
