@@ -90,3 +90,16 @@ test("should explain rejection to elf that has less than a year of activity", ()
 
 		expect(decision.explanation).toBe("You are currently in a trial period, and this status applies regardless of your past deliveries.");
 });
+
+test("should explain to elf with medium risk that is allowance is capped to 200", () => {
+		const decision = bureau.evaluate({
+				elfName: "Tinker",
+				project: "Robotic Reindeer",
+				requestedBudget: new Decimal(350),
+				yearsOfService: 3,
+				deliveredProjectsLastYear: 6,
+				lateDeliveriesLastYear: 2,
+		});
+
+		expect(decision.explanation).toBe("Notice: you are classified as medium risk, and your cap is set to 200 in any case.");
+});
