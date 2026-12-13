@@ -12,6 +12,7 @@ describe("ReindeerFitness", () => {
     expect(fitness.canFly({ name: "Comet", healthy: false, flights: [] })).toBe(false);
   });
 
+  // IMPROVE: no test at the 8-hour boundary where the rule actually bites (hours < MAX_FLIGHT_HOURS wrongly grounds it), nor for a flight partially overlapping the window; the 10-hour case passes even with a broken comparison.
   it("grounds a reindeer after 10 hours", () => {
     // Given a reindeer that flew 10 hours
     const start = new Date(Date.now() - 12 * 60 * 60 * 1000);
