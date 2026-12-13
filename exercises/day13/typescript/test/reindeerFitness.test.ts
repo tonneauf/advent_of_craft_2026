@@ -12,8 +12,10 @@ describe("ReindeerFitness", () => {
     expect(fitness.canFly({ name: "Comet", healthy: false, flights: [] })).toBe(false);
   });
 
+	// TOFIX: the actual limit is not tested, the rule is that a flight cannot take more than 8 hours
   it("grounds a reindeer after 10 hours", () => {
     // Given a reindeer that flew 10 hours
+    // IMPROVE: extract a constant such as HOURS_IN_MS = 60 * 60 * 1000 for better readability, use it everywhere
     const start = new Date(Date.now() - 12 * 60 * 60 * 1000);
     const dasher = {
       name: "Dasher",
