@@ -3,8 +3,6 @@ import { DefaultSleighPositionAssigner } from './defaultSleighPositionAssigner.t
 import type { Reindeer } from './reindeer.ts';
 import { ReindeerFactory } from './reindeerFactory.ts';
 import { ReindeerSchedulingError } from './reindeerSchedulingError.ts';
-import { EventType, SchedulingEvent } from './schedulingEvent.ts';
-import { SchedulingEventPublisher } from './schedulingEventPublisher.ts';
 import { SchedulingResult } from './schedulingResult.ts';
 import type { SleighPositionAssigner } from './sleighPositionAssigner.ts';
 
@@ -21,19 +19,15 @@ const log = debuglog('scheduling');
  */
 export class ReindeerSchedulerService {
   private readonly positionAssigner: SleighPositionAssigner;
-  // Nobody listens to these events yet, kept in case we need it.
-  private readonly eventPublisher: SchedulingEventPublisher;
 
   /** Constructs the service with custom components, or the default ones. */
   constructor(
     positionAssigner: SleighPositionAssigner | null = new DefaultSleighPositionAssigner(),
-    eventPublisher: SchedulingEventPublisher = new SchedulingEventPublisher(),
   ) {
     if (positionAssigner == null) {
       throw new RangeError('PositionAssigner must not be null');
     }
     this.positionAssigner = positionAssigner;
-    this.eventPublisher = eventPublisher;
   }
 
   /** Schedules the standard team of nine reindeer. */
@@ -53,7 +47,6 @@ export class ReindeerSchedulerService {
     try {
       const formation = this.positionAssigner.assignPositions(reindeer);
       const result = SchedulingResult.success(formation);
-      this.eventPublisher.publish(new SchedulingEvent(EventType.SUCCESS, formation));
       log(`Scheduling completed successfully. Formation size: ${formation.length}`);
       return result;
     } catch (e) {
@@ -61,7 +54,6 @@ export class ReindeerSchedulerService {
         throw e;
       }
       log(`Scheduling failed: ${e.message}`);
-      this.eventPublisher.publish(new SchedulingEvent(EventType.FAILED, null));
       return SchedulingResult.failure(e.message);
     }
   }
