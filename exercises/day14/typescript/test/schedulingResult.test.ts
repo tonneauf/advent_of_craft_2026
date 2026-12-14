@@ -12,20 +12,14 @@ describe('SchedulingResult', () => {
   });
 
   it('should not be successful when created with failure', () => {
-    expect(SchedulingResult.failure('boom').isSuccess).toBe(false);
-  });
-
-  it('should return error message when failed', () => {
-    expect(SchedulingResult.failure('boom').errorMessage).toBe('boom');
+    const result = SchedulingResult.failure('boom');
+    expect(result.isSuccess).toBe(false);
+    expect(result.errorMessage).toBe('boom');
+    expect(() => result.getFormationOrThrow()).toThrow(ReindeerSchedulingError);
   });
 
   it('should return formation or throw when successful', () => {
     expect(SchedulingResult.success([dasher]).getFormationOrThrow()).toEqual([dasher]);
-  });
-
-  it('should throw from getFormationOrThrow when failed', () => {
-    const result = SchedulingResult.failure('boom');
-    expect(() => result.getFormationOrThrow()).toThrow(ReindeerSchedulingError);
   });
 
   it('should format success toString', () => {

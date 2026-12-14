@@ -64,11 +64,8 @@ describe('ReindeerSchedulerService', () => {
   });
 
   it('should schedule standard team successfully', () => {
-    expect(service().scheduleStandardTeam().isSuccess).toBe(true);
-  });
-
-  it('should schedule standard team of nine', () => {
     expect(service().scheduleStandardTeam().formation).toHaveLength(9);
+    expect(service().scheduleStandardTeam().isSuccess).toBe(true);
   });
 
   it('should return error message when team is too small', () => {
