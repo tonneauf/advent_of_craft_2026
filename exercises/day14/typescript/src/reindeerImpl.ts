@@ -43,8 +43,4 @@ export class ReindeerImpl implements Reindeer {
     if (!(other instanceof ReindeerImpl)) return false;
     return this.identifier === other.identifier;
   }
-
-  toString(): string {
-    return `Reindeer[id=${this.identifier}, name=${this.name}, speed=${this.speedRating.toFixed(1)}, lead=${this.isLeadReindeer}, fit=${this.isFitForDuty}]`;
-  }
 }

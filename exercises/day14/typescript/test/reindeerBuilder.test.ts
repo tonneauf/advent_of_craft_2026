@@ -27,8 +27,16 @@ describe('ReindeerBuilder', () => {
     expect(reindeer.isFitForDuty).toBe(false);
   });
 
-  it('should wrap validation error when name is missing', () => {
-    const builder = ReindeerBuilder.aReindeer().withIdentifier('R-001').withSpeedRating(42.5);
+  it.each([
+		{ test: 'name is missing', name: null},
+		{ test: 'name is blank', name: '  '},
+	])('should wrap validation error when $test', (test, name) => {
+    const builder = ReindeerBuilder.aReindeer().withIdentifier('R-001').withName(name).withSpeedRating(42.5);
+    expect(() => builder.build()).toThrow(ReindeerSchedulingError);
+  });
+
+  it('should reject zero speed', () => {
+    const builder = ReindeerBuilder.aReindeer().withIdentifier('R-001').withName('Dasher').withSpeedRating(0);
     expect(() => builder.build()).toThrow(ReindeerSchedulingError);
   });
 });
