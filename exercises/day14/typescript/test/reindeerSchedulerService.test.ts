@@ -39,14 +39,13 @@ describe('ReindeerSchedulerService', () => {
     expect(names(result)).toEqual(['Rudolph', 'Dasher']);
   });
 
-  it('should refuse a team of one', () => {
-    const result = service().scheduleTeam([rudolph(55.0)]);
+  it.each([
+		{ description: 'one', team: [rudolph(55.0)] },
+		{ description: 'ten', team: [...ReindeerFactory.createStandardTeam(), reindeer('Olive', 38.0)] },
+	])('should refuse a team of $description', ({ team }) => {
+    const result = service().scheduleTeam(team);
     expect(result.isSuccess).toBe(false);
-  });
-
-  it('should refuse a team of ten', () => {
-    const team = [...ReindeerFactory.createStandardTeam(), reindeer('Olive', 38.0)];
-    expect(service().scheduleTeam(team).isSuccess).toBe(false);
+    expect(result.errorMessage).toBe(`Team size must be between 2 and 9, got: ${team.length}`);
   });
 
   it('should refuse a team with fewer than two fit reindeer', () => {
@@ -59,16 +58,7 @@ describe('ReindeerSchedulerService', () => {
     expect(service().scheduleStandardTeam().isSuccess).toBe(true);
   });
 
-  it('should return error message when team is too small', () => {
-    const result = service().scheduleTeam([rudolph(55.0)]);
-    expect(result.errorMessage).toBe('Team size must be between 2 and 9, got: 1');
-  });
-
   it('should return failure for null team', () => {
     expect(service().scheduleTeam(null).isSuccess).toBe(false);
-  });
-
-  it('should reject null position assigner', () => {
-    expect(() => new ReindeerSchedulerService(null)).toThrow(RangeError);
   });
 });

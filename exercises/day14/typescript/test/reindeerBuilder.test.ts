@@ -28,9 +28,9 @@ describe('ReindeerBuilder', () => {
   });
 
   it.each([
-		{ test: 'name is missing', name: null},
-		{ test: 'name is blank', name: '  '},
-	])('should wrap validation error when $test', (test, name) => {
+		{ description: 'name is missing', name: null },
+		{ description: 'name is blank', name: '  ' },
+	])('should wrap validation error when $description', ({ name }) => {
     const builder = ReindeerBuilder.aReindeer().withIdentifier('R-001').withName(name).withSpeedRating(42.5);
     expect(() => builder.build()).toThrow(ReindeerSchedulingError);
   });
