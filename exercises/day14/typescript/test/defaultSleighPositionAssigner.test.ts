@@ -41,14 +41,4 @@ describe('DefaultSleighPositionAssigner', () => {
     const formation = assigner.assignPositions([rudolph(55.0), reindeer('Comet', 44.1)]);
     expect(() => (formation as Reindeer[]).push(reindeer('Dasher', 42.5))).toThrow(TypeError);
   });
-
-  it('should use injected speed calculator', () => {
-    const slowestFirst = new DefaultSleighPositionAssigner({ calculateEffectiveSpeed: (r) => -r.speedRating });
-    const formation = slowestFirst.assignPositions([rudolph(55.0), reindeer('Comet', 44.1), reindeer('Vixen', 39.8)]);
-    expect(names(formation)).toEqual(['Rudolph', 'Vixen', 'Comet']);
-  });
-
-  it('should reject null speed calculator', () => {
-    expect(() => new DefaultSleighPositionAssigner(null)).toThrow(RangeError);
-  });
 });

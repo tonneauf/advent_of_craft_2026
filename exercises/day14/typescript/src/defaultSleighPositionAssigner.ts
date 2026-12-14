@@ -17,15 +17,6 @@ const MAX_TEAM_SIZE = 9;
  * @since 1.0.0
  */
 export class DefaultSleighPositionAssigner implements SleighPositionAssigner {
-  private readonly speedCalculator: SpeedCalculator;
-
-  /** Constructs with a custom speed calculator, or the default absolute one. */
-  constructor(speedCalculator: SpeedCalculator | null = AbsoluteSpeedCalculator.getInstance()) {
-    if (speedCalculator == null) {
-      throw new RangeError('SpeedCalculator must not be null');
-    }
-    this.speedCalculator = speedCalculator;
-  }
 
   assignPositions(reindeer: readonly Reindeer[] | null): readonly Reindeer[] {
     if (reindeer == null) {
@@ -43,7 +34,7 @@ export class DefaultSleighPositionAssigner implements SleighPositionAssigner {
       throw new SleighCapacityError(`Not enough fit reindeer for duty, got: ${fitReindeer.length}`);
     }
 
-    const sorted = [...fitReindeer].sort(toComparator(this.speedCalculator));
+    const sorted = [...fitReindeer].sort((a, b) => this.compareSpeed(a, b));
 
     const result: Reindeer[] = [];
     const lead = sorted.find((r) => r.isLeadReindeer) ?? sorted[0];
@@ -57,4 +48,8 @@ export class DefaultSleighPositionAssigner implements SleighPositionAssigner {
 
     return Object.freeze(result);
   }
+
+	compareSpeed(a: Reindeer, b: Reindeer): number {
+  	return b.speedRating - a.speedRating;
+	};
 }
