@@ -4,8 +4,6 @@ import type { Reindeer } from '../src/reindeer.ts';
 import { ReindeerBuilder } from '../src/reindeerBuilder.ts';
 import { ReindeerFactory } from '../src/reindeerFactory.ts';
 import { ReindeerSchedulerService } from '../src/reindeerSchedulerService.ts';
-import { EventType, type SchedulingEvent } from '../src/schedulingEvent.ts';
-import { SchedulingEventPublisher } from '../src/schedulingEventPublisher.ts';
 import type { SchedulingResult } from '../src/schedulingResult.ts';
 
 const reindeer = (name: string, speed: number): Reindeer =>
@@ -19,17 +17,10 @@ const unfit = (name: string, speed: number): Reindeer =>
 const names = (result: SchedulingResult): string[] => result.formation.map((r) => r.name);
 
 describe('ReindeerSchedulerService', () => {
-  let events: SchedulingEvent[];
 
   const service = (): ReindeerSchedulerService => {
-    const publisher = new SchedulingEventPublisher();
-    publisher.registerListener((event) => events.push(event));
-    return new ReindeerSchedulerService(new DefaultSleighPositionAssigner(), publisher);
+    return new ReindeerSchedulerService(new DefaultSleighPositionAssigner());
   };
-
-  beforeEach(() => {
-    events = [];
-  });
 
   it('should place Rudolph in lead even when he is not the fastest', () => {
     const result = service().scheduleTeam([reindeer('Comet', 44.1), rudolph(30.0)]);
@@ -73,21 +64,11 @@ describe('ReindeerSchedulerService', () => {
     expect(result.errorMessage).toBe('Team size must be between 2 and 9, got: 1');
   });
 
-  it('should publish success event when scheduling succeeds', () => {
-    service().scheduleStandardTeam();
-    expect(events[0].type).toBe(EventType.SUCCESS);
-  });
-
-  it('should publish failed event when scheduling fails', () => {
-    service().scheduleTeam([rudolph(55.0)]);
-    expect(events[0].type).toBe(EventType.FAILED);
-  });
-
   it('should return failure for null team', () => {
     expect(service().scheduleTeam(null).isSuccess).toBe(false);
   });
 
   it('should reject null position assigner', () => {
-    expect(() => new ReindeerSchedulerService(null, new SchedulingEventPublisher())).toThrow(RangeError);
+    expect(() => new ReindeerSchedulerService(null)).toThrow(RangeError);
   });
 });
