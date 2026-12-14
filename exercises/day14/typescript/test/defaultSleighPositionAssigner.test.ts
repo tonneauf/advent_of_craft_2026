@@ -30,10 +30,10 @@ describe('DefaultSleighPositionAssigner', () => {
   });
 
 	it.each([
-		{ test: 'team of one', reindeers: [rudolph(55.0)] },
-		{ test: 'null list', reindeers: null },
-		{ test: 'team of one', reindeers: [rudolph(55.0), unfit('Comet', 44.1)] }
-	])('should throw SleighCapacityError for $test', (test, reindeers) => {
+		{ description: 'team of one', reindeers: [rudolph(55.0)] },
+		{ description: 'null list', reindeers: null },
+		{ description: 'only one fit reindeer', reindeers: [rudolph(55.0), unfit('Comet', 44.1)] },
+	])('should throw SleighCapacityError for $description', ({ reindeers }) => {
 			expect(() => assigner.assignPositions(reindeers)).toThrow(SleighCapacityError);
 	});
 

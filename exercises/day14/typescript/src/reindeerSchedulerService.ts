@@ -18,17 +18,7 @@ const log = debuglog('scheduling');
  * @since 1.0.0
  */
 export class ReindeerSchedulerService {
-  private readonly positionAssigner: SleighPositionAssigner;
-
-  /** Constructs the service with custom components, or the default ones. */
-  constructor(
-    positionAssigner: SleighPositionAssigner | null = new DefaultSleighPositionAssigner(),
-  ) {
-    if (positionAssigner == null) {
-      throw new RangeError('PositionAssigner must not be null');
-    }
-    this.positionAssigner = positionAssigner;
-  }
+  private readonly positionAssigner: SleighPositionAssigner = new DefaultSleighPositionAssigner();
 
   /** Schedules the standard team of nine reindeer. */
   scheduleStandardTeam(): SchedulingResult {
