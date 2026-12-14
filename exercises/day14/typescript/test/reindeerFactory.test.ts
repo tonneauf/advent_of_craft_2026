@@ -4,11 +4,8 @@ import { ReindeerFactory } from '../src/reindeerFactory.ts';
 
 describe('ReindeerFactory', () => {
   it('should create standard team of nine', () => {
-    expect(ReindeerFactory.createStandardTeam()).toHaveLength(9);
-  });
-
-  it('should create standard team with Rudolph', () => {
     const team = ReindeerFactory.createStandardTeam();
+    expect(team).toHaveLength(9);
     expect(team.some((r) => r.name === 'Rudolph')).toBe(true);
   });
 

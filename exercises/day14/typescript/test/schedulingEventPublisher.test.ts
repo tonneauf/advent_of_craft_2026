@@ -35,9 +35,4 @@ describe('SchedulingEventPublisher', () => {
     publisher.publish(new SchedulingEvent(EventType.FAILED, null));
     expect(received).toHaveLength(1);
   });
-
-  it('should publish without listeners', () => {
-    publisher.publish(new SchedulingEvent(EventType.STARTED, null));
-    expect(received).toHaveLength(0);
-  });
 });

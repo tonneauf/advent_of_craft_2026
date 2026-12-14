@@ -29,17 +29,13 @@ describe('DefaultSleighPositionAssigner', () => {
     expect(names(formation)).toEqual(['Rudolph', 'Dasher']);
   });
 
-  it('should throw SleighCapacityError for team of one', () => {
-    expect(() => assigner.assignPositions([rudolph(55.0)])).toThrow(SleighCapacityError);
-  });
-
-  it('should throw SleighCapacityError for null list', () => {
-    expect(() => assigner.assignPositions(null)).toThrow(SleighCapacityError);
-  });
-
-  it('should throw SleighCapacityError when not enough fit reindeer', () => {
-    expect(() => assigner.assignPositions([rudolph(55.0), unfit('Comet', 44.1)])).toThrow(SleighCapacityError);
-  });
+	it.each([
+		{ test: 'team of one', reindeers: [rudolph(55.0)] },
+		{ test: 'null list', reindeers: null },
+		{ test: 'team of one', reindeers: [rudolph(55.0), unfit('Comet', 44.1)] }
+	])('should throw SleighCapacityError for $test', (test, reindeers) => {
+			expect(() => assigner.assignPositions(reindeers)).toThrow(SleighCapacityError);
+	});
 
   it('should return unmodifiable formation', () => {
     const formation = assigner.assignPositions([rudolph(55.0), reindeer('Comet', 44.1)]);

@@ -3,23 +3,12 @@ import { ReindeerImpl } from '../src/reindeerImpl.ts';
 
 describe('ReindeerImpl', () => {
   it('should return identifier', () => {
-    const reindeer = new ReindeerImpl('R-001', 'Dasher', 42.5, false, true);
+    const reindeer = new ReindeerImpl('R-001', 'Dasher', 42.5, true, true);
     expect(reindeer.identifier).toBe('R-001');
-  });
-
-  it('should return name', () => {
-    const reindeer = new ReindeerImpl('R-001', 'Dasher', 42.5, false, true);
     expect(reindeer.name).toBe('Dasher');
-  });
-
-  it('should return speed rating', () => {
-    const reindeer = new ReindeerImpl('R-001', 'Dasher', 42.5, false, true);
     expect(reindeer.speedRating).toBe(42.5);
-  });
-
-  it('should return lead reindeer flag', () => {
-    const reindeer = new ReindeerImpl('R-001', 'Rudolph', 55.0, true, true);
-    expect(reindeer.isLeadReindeer).toBe(true);
+		expect(reindeer.isLeadReindeer).toBe(true);
+		expect(reindeer.isFitForDuty).toBe(true);
   });
 
   it('should reject blank name', () => {

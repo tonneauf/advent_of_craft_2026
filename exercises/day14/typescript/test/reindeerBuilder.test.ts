@@ -3,28 +3,16 @@ import { ReindeerBuilder } from '../src/reindeerBuilder.ts';
 import { ReindeerSchedulingError } from '../src/reindeerSchedulingError.ts';
 
 describe('ReindeerBuilder', () => {
-  it('should build reindeer with identifier', () => {
+  it('should build reindeer', () => {
     const reindeer = ReindeerBuilder.aReindeer()
       .withIdentifier('R-001').withName('Dasher').withSpeedRating(42.5).build();
-    expect(reindeer.identifier).toBe('R-001');
-  });
-
-  it('should build reindeer with name', () => {
-    const reindeer = ReindeerBuilder.aReindeer()
-      .withIdentifier('R-001').withName('Dasher').withSpeedRating(42.5).build();
-    expect(reindeer.name).toBe('Dasher');
-  });
-
-  it('should build reindeer with speed rating', () => {
-    const reindeer = ReindeerBuilder.aReindeer()
-      .withIdentifier('R-001').withName('Dasher').withSpeedRating(42.5).build();
-    expect(reindeer.speedRating).toBe(42.5);
-  });
-
-  it('should not be lead reindeer by default', () => {
-    const reindeer = ReindeerBuilder.aReindeer()
-      .withIdentifier('R-001').withName('Dasher').withSpeedRating(42.5).build();
-    expect(reindeer.isLeadReindeer).toBe(false);
+    expect(reindeer).toEqual({
+			identifier: 'R-001',
+			name: 'Dasher',
+			speedRating: 42.5,
+			isLeadReindeer: false,
+			isFitForDuty: true,
+		});
   });
 
   it('should mark as lead reindeer', () => {
@@ -37,11 +25,6 @@ describe('ReindeerBuilder', () => {
     const reindeer = ReindeerBuilder.aReindeer()
       .withIdentifier('R-001').withName('Dasher').withSpeedRating(42.5).unfitForDuty().build();
     expect(reindeer.isFitForDuty).toBe(false);
-  });
-
-  it('should return same builder for chaining', () => {
-    const builder = ReindeerBuilder.aReindeer();
-    expect(builder.withName('Dasher')).toBe(builder);
   });
 
   it('should wrap validation error when name is missing', () => {

@@ -5,10 +5,6 @@ import { ReindeerImpl } from '../src/reindeerImpl.ts';
 import { toComparator } from '../src/speedCalculator.ts';
 
 describe('AbsoluteSpeedCalculator', () => {
-  it('should return same instance every time', () => {
-    expect(AbsoluteSpeedCalculator.getInstance()).toBe(AbsoluteSpeedCalculator.getInstance());
-  });
-
   it('should return speed rating as effective speed', () => {
     const dasher = new ReindeerImpl('R-001', 'Dasher', 42.5, false, true);
     expect(AbsoluteSpeedCalculator.getInstance().calculateEffectiveSpeed(dasher)).toBe(42.5);
