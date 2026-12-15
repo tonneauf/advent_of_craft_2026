@@ -1,0 +1,37 @@
+sequenceDiagram
+    box inbound adapters
+        participant API
+    end
+
+    participant DistributeWaterService
+    participant DistributionRule
+
+    box outbound adapters
+    participant ZoneRepository
+    participant ValveController
+    participant Dashboard
+    end
+
+    box outside world
+        participant DB@{ "type": "database", "alias": "SQL Zone DB" }
+    end
+
+    API->>+DistributeWaterService: request with available liters
+    DistributeWaterService->>+ZoneRepository: list demanding zones
+    ZoneRepository->>+DB: list
+    DB-->>ZoneRepository: demanding zones
+    ZoneRepository-->>DistributeWaterService: demanding zones
+    DistributeWaterService->>+DistributionRule: allocate water to zones
+
+    DistributionRule->>DistributionRule: iterate over zones ordered by priority
+
+    DistributeWaterService->>+ZoneRepository: save allocations to zone
+    ZoneRepository->>+DB: save
+
+    DistributeWaterService->>+ValveController: apply allocations on valves
+    DistributeWaterService->>+Dashboard: notify
+
+    DistributeWaterService-->>API: allocations
+
+
+
