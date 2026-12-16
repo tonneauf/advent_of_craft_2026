@@ -24,7 +24,7 @@ export class StandardPayrun implements Payrun {
     checkWeeklyCap(elf);
 
     const hours = Math.min(elf.loggedHours, HOURS_PER_WEEK);
-    const amount = hours * elf.baseRate;
+    const amount = hours * (elf.baseRate + (week.hasChristmasEve() ? 0.5 : 0));
     return { elfId: elf.id, week, amount: Math.round(amount * 100.0) / 100.0, kind: "REG" };
   }
 }

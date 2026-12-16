@@ -7,3 +7,25 @@ Feature: Christmas week pay, as promised to the union
       And the elf is on call
       When the standard run pays the elf for Christmas week
       Then the elf is paid 1120.00 on call
+
+  Rule: Article 2, an elf working on Christmas week is paid 50 cents more
+
+    Scenario: A day elf is paid with an additional 50 cents by hour logged
+      Given a day elf paid 14.00 an hour who logged 40 hours
+      When the standard run pays the elf for Christmas week
+      Then the elf is paid 580.00
+
+    Scenario: A night elf is paid with an additional 50 cents by hour logged
+      Given a night elf paid 14.00 an hour who logged 40 hours
+      When the night shift run pays the elf for Christmas week
+      Then the elf is paid 612.00
+
+    Scenario: A peak season elf is paid with an additional 50 cents by hour logged
+      Given a night elf paid 14.00 an hour who logged 40 hours
+      When the peak season run pays the elf for Christmas week
+      Then the elf is paid 668.00
+
+    Scenario: A peak season day elf is paid with an additional 50 cents by hour logged
+      Given a day elf paid 14.00 an hour who logged 40 hours
+      When the peak season run pays the elf for Christmas week
+      Then the elf is paid 636.00

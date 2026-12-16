@@ -10,6 +10,7 @@ const HOURS_PER_WEEK = 40;
 const DAY_ON_CALL_MULTIPLIER = 2.0;
 const NIGHT_ON_CALL_MULTIPLIER = 3.0;
 const NIGHT_DIFFERENTIAL = 0.8;
+const CHRISTMAS_WEEK_DIFFERENTIAL = 0.5;
 
 /** Weekly run for the elves working nights. */
 export class NightShiftPayrun implements Payrun {
@@ -25,7 +26,7 @@ export class NightShiftPayrun implements Payrun {
     checkWeeklyCap(elf);
 
     const hours = Math.min(elf.loggedHours, HOURS_PER_WEEK);
-    const rate = elf.baseRate + NIGHT_DIFFERENTIAL;
+    const rate = elf.baseRate + NIGHT_DIFFERENTIAL + (week.hasChristmasEve() ? CHRISTMAS_WEEK_DIFFERENTIAL : 0);
     const amount = hours * rate;
     return { elfId: elf.id, week, amount: Math.round(amount * 100.0) / 100.0, kind: "REG" };
   }

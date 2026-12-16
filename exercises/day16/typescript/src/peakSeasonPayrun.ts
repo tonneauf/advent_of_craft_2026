@@ -26,7 +26,7 @@ export class PeakSeasonPayrun implements Payrun {
     checkWeeklyCap(elf);
 
     const hours = Math.min(elf.loggedHours, HOURS_PER_WEEK);
-    let rate = elf.baseRate * SEASONAL_BONUS;
+    let rate = elf.baseRate * SEASONAL_BONUS + (week.hasChristmasEve() ? 0.5 : 0);
     if (elf.worksNights) {
       rate += NIGHT_DIFFERENTIAL;
     }
