@@ -1,5 +1,13 @@
 # Notes — semaine de Noël (Article 2)
 
+## Question ouverte : la prime de Noël s'applique-t-elle au run overtime ?
+
+L'Article 2 dit « un elfe travaillant la semaine de Noël est payé 50 cents de plus par heure »,
+sans exception mentionnée. Aujourd'hui, les trois runs réguliers l'appliquent, mais l'overtime
+non (`paysChristmasPremium = false` dans `src/overtimePayrun.ts`) : son tarif reste un pur
+multiplicateur (1.5/2.0) même en semaine de Noël. À confirmer : l'overtime doit-il aussi payer
+la prime, et si oui s'ajoute-t-elle au tarif multiplié (14.00 × 1.5 + 0.50) ?
+
 ## Question ouverte : périmètre de l'Article 3 (repos des elfes de nuit)
 
 L'article qui nous a été transmis dit que la règle de repos s'applique **au run standard** pour les
