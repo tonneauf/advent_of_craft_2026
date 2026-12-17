@@ -1,6 +1,7 @@
 import { checkContract } from "./contract";
 import type { Elf } from "./elf";
 import { canApplyTo } from "./onCallPay";
+import { checkNightRest } from "./nightRest";
 import type { Pay } from "./pay";
 import type { Payrun } from "./payrun";
 import type { Week } from "./week";
@@ -22,6 +23,8 @@ export class NightShiftPayrun implements Payrun {
       const amount = elf.loggedHours * elf.baseRate * multiplier;
       return { elfId: elf.id, week, amount: Math.round(amount * 100.0) / 100.0, kind: "ON-CALL" };
     }
+
+    checkNightRest(elf, week);
 
     checkWeeklyCap(elf);
 
