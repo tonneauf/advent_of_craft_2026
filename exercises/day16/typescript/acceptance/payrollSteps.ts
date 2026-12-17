@@ -9,13 +9,16 @@ import { StandardPayrun } from "../src/standardPayrun";
 import { Week } from "../src/week";
 
 const CHRISTMAS_WEEK = Week.starting(2026, 12, 21);
+const DEFAULT_REST_HOURS = 12;
 
 interface PayrollWorld {
   rate: number;
   loggedHours: number;
   worksNights: boolean;
+  restHours?: number;
   onCall: boolean;
-  pay: Pay;
+  pay?: Pay;
+  refusal?: Error;
 }
 
 function payElf(world: PayrollWorld, payrun: Payrun): Pay {
@@ -24,11 +27,19 @@ function payElf(world: PayrollWorld, payrun: Payrun): Pay {
     name: "Sprig",
     baseRate: world.rate,
     loggedHours: world.loggedHours,
-    restHours: 12,
+    restHours: world.restHours ?? DEFAULT_REST_HOURS,
     worksNights: world.worksNights,
-    onCall: world.onCall ?? false,
+    onCall: world.onCall,
   };
   return payrun.pay(elf, CHRISTMAS_WEEK);
+}
+
+function payAttempt(world: PayrollWorld, payrun: Payrun): void {
+  try {
+    world.pay = payElf(world, payrun);
+  } catch (error) {
+    world.refusal = error as Error;
+  }
 }
 
 Given("a day elf paid {float} an hour who logged {float} hours", function (this: PayrollWorld, rate: number, loggedHours: number) {
@@ -47,23 +58,38 @@ Given("the elf is on call", function (this: PayrollWorld) {
   this.onCall = true;
 });
 
+Given("the elf is not on call", function (this: PayrollWorld) {
+  this.onCall = false;
+});
+
+Given("the elf slept {float} hours", function (this: PayrollWorld, restHours: number) {
+  this.restHours = restHours;
+});
+
 When("the standard run pays the elf for Christmas week", function (this: PayrollWorld) {
-  this.pay = payElf(this, new StandardPayrun());
+  payAttempt(this, new StandardPayrun());
 });
 
 When("the night shift run pays the elf for Christmas week", function (this: PayrollWorld) {
-  this.pay = payElf(this, new NightShiftPayrun());
+  payAttempt(this, new NightShiftPayrun());
 });
 
 When("the peak season run pays the elf for Christmas week", function (this: PayrollWorld) {
-  this.pay = payElf(this, new PeakSeasonPayrun());
+  payAttempt(this, new PeakSeasonPayrun());
 });
 
 Then("the elf is paid {float} on call", function (this: PayrollWorld, amount: number) {
+  assert.ok(this.pay, "expected a pay, the run refused instead");
   assert.ok(Math.abs(this.pay.amount - amount) < 0.001, `expected ${amount}, got ${this.pay.amount}`);
   assert.equal(this.pay.kind, "ON-CALL");
 });
 
 Then("the elf is paid {float}", function (this: PayrollWorld, amount: number) {
+  assert.ok(this.pay, "expected a pay, the run refused instead");
   assert.ok(Math.abs(this.pay.amount - amount) < 0.001, `expected ${amount}, got ${this.pay.amount}`);
+});
+
+Then("the run refuses to pay the elf", function (this: PayrollWorld) {
+  assert.ok(this.refusal, "expected the run to refuse to pay the elf");
+  assert.equal(this.pay, undefined);
 });
