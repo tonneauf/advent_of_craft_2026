@@ -1,5 +1,6 @@
 const saveState = document.getElementById("save-state");
 let pendingSaves = 0;
+const saveQueues = new Map();
 
 const statusLabels = { down: "Down", "in-progress": "In progress", restored: "Restored" };
 
@@ -7,19 +8,25 @@ function showSaveState() {
   saveState.textContent = pendingSaves > 0 ? "Saving…" : "All changes saved";
 }
 
-async function saveNotes(systemId, text) {
+function saveNotes(systemId, text) {
   pendingSaves++;
   showSaveState();
-  try {
-    await fetch(`/api/systems/${systemId}/notes`, {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text }),
-    });
-  } finally {
-    pendingSaves--;
-    showSaveState();
-  }
+
+  const previousSave = saveQueues.get(systemId) ?? Promise.resolve();
+  const save = previousSave.catch(() => {}).then(async () => {
+    try {
+      await fetch(`/api/systems/${systemId}/notes`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+    } finally {
+      pendingSaves--;
+      showSaveState();
+    }
+  });
+
+  saveQueues.set(systemId, save);
 }
 
 function renderSystem(system) {
