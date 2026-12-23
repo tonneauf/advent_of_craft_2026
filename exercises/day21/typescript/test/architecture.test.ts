@@ -9,6 +9,7 @@ describe("architecture", () => {
     const applicationFiles = sourceFiles(join(root, "application"));
     const primaryAdapterFiles = sourceFiles(join(root, "api"));
     const secondaryAdapterFiles = sourceFiles(join(root, "infrastructure"));
+    const dashboardFiles = sourceFiles(join(root, "dashboard"));
 
     expect(importsFrom(domainFiles).some((path) =>
       path.startsWith("../application")
@@ -24,6 +25,9 @@ describe("architecture", () => {
     )).toBe(false);
     expect(importsFrom(secondaryAdapterFiles).some((path) =>
       path.startsWith("../api"),
+    )).toBe(false);
+    expect(importsFrom(dashboardFiles).some((path) =>
+      path.startsWith("../../domain"),
     )).toBe(false);
   });
 });
