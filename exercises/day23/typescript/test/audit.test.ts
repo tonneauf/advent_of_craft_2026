@@ -18,7 +18,7 @@ describe("audit", () => {
   it("reports whether the slip tool refuses what the binder forbids", async () => {
     await postOffice.post("audit");
 
-    expect(postOffice.out).toContain("Gate: ");
+    expect(postOffice.out).toContain("Gate: closed");
     expect(existsSync(postOffice.inRun("slips"))).toBe(false);
   });
 
