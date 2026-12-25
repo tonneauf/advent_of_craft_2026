@@ -23,6 +23,7 @@ describe("audit", () => {
   });
 
   it("a slip for nobody in the inbox is reported", async () => {
+    await postOffice.post("register", "lookup", "--name", "Hugo Petit", "--town", "Frostby");
     await postOffice.post("slip", "stamp", "--child", "Hugo Petit", "--town", "Frostby", "--gift", "kite", "--workshop", "toys-west");
 
     expect(await postOffice.post("audit")).toBe(1);
