@@ -23,7 +23,7 @@ export class ForecastOptimizer implements Optimizer {
           return {
             consumer: "AI_COOLING",
             requestedLitres: forecastingCapacity(network, reading.litres),
-            priority: "CRITICAL",
+            priority: "LOW",
           };
       }
     });
