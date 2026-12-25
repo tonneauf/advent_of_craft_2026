@@ -94,6 +94,6 @@ export class PostOffice {
   }
 
   private slips(): Slips {
-    return new Slips(this.runFolder, this.catalog());
+    return new Slips(this.runFolder, this.catalog(), this.signatures());
   }
 }

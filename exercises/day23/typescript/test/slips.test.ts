@@ -28,4 +28,18 @@ describe("slips", () => {
     expect(postOffice.err).toContain("no Register receipt");
     expect(existsSync(postOffice.inRun("slips/mia-rossi-snowdale.txt"))).toBe(false);
   });
+
+  it("requires an elf signature over thirty snow-coins", async () => {
+    await postOffice.post("register", "lookup", "--name", "Noah Berg", "--town", "Frostby");
+
+    expect(await postOffice.post("slip", "stamp", "--child", "Noah Berg", "--town", "Frostby",
+      "--gift", "skateboard", "--workshop", "toys-west")).toBe(5);
+    expect(postOffice.err).toContain("an elf signs first");
+    expect(existsSync(postOffice.inRun("slips/noah-berg-frostby.txt"))).toBe(false);
+
+    postOffice.elfAtTheDesk("Pepper", "y");
+    expect(await postOffice.post("sign", "--child", "Noah Berg", "--town", "Frostby", "--gift", "skateboard")).toBe(0);
+    expect(await postOffice.post("slip", "stamp", "--child", "Noah Berg", "--town", "Frostby",
+      "--gift", "skateboard", "--workshop", "toys-west")).toBe(0);
+  });
 });
